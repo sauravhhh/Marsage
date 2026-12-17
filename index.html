@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orbitage</title>
+<meta name="description" content="Enter your birthday and see how old you are on Mercury, Venus, Mars, Jupiter and beyond — plus your next birthday on each planet. Free.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg:#ffffff; --ink:#111111; --muted:#6b7280; --line:#ececec; --soft:#fafafa;
+  }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; padding:34px 18px 0;
+  }
+  .wrap { width:min(94vw,520px); flex:1; display:flex; flex-direction:column; width:100%; }
+  .content { width:min(94vw,520px); margin:0 auto; flex:1; }
+  header { text-align:center; }
+  header .logo { font-size:30px; }
+  h1 { font-size:15px; font-weight:600; letter-spacing:5px; text-transform:uppercase; margin-top:8px; }
+  .sub { text-align:center; font-size:14px; color:var(--muted); margin-top:8px; line-height:1.6; }
+  .picker {
+    margin-top:26px; background:var(--soft); border:1px solid var(--line);
+    border-radius:16px; padding:18px;
+  }
+  label { font-size:12px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); display:block; margin-bottom:10px; }
+  input[type=date] {
+    width:100%; padding:13px 14px; font-size:16px; border-radius:12px;
+    border:1px solid var(--line); background:#fff; color:var(--ink); outline:none; font-family:inherit;
+  }
+  input[type=date]:focus { border-color:#111; }
+  .btn {
+    display:block; width:100%; border:none; border-radius:999px; cursor:pointer;
+    padding:14px; font-size:15px; font-weight:600; margin-top:12px;
+    background:#111; color:#fff; transition:transform .08s ease;
+  }
+  .btn:active { transform:scale(.98); }
+  .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--ink); font-size:13px; padding:11px 6px; }
+  #err { color:#dc2626; font-size:13.5px; text-align:center; margin-top:10px; min-height:18px; }
+  #headline {
+    text-align:center; font-size:15px; line-height:1.7; color:var(--muted);
+    margin-top:30px; padding:0 6px;
+  }
+  #headline b { color:var(--ink); font-weight:700; }
+  .list { margin-top:10px; }
+  .planet {
+    display:flex; align-items:center; gap:16px; padding:16px 4px;
+    border-bottom:1px solid var(--line); animation:fadeUp .45s ease backwards;
+  }
+  .planet:last-child { border-bottom:none; }
+  @keyframes fadeUp { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
+  .pwrap { width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; animation:floaty 3.6s ease-in-out infinite; will-change:transform; }
+  .planet:nth-child(2) .pwrap{animation-delay:-.6s} .planet:nth-child(3) .pwrap{animation-delay:-1.2s}
+  .planet:nth-child(4) .pwrap{animation-delay:-1.8s} .planet:nth-child(5) .pwrap{animation-delay:-2.4s}
+  .planet:nth-child(6) .pwrap{animation-delay:-3s} .planet:nth-child(7) .pwrap{animation-delay:-.9s}
+  .planet:nth-child(8) .pwrap{animation-delay:-2.1s}
+  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-5px) rotate(2deg)} }
+  .pdot { border-radius:50%; box-shadow:inset -4px -5px 8px rgba(0,0,0,.18), inset 3px 4px 6px rgba(255,255,255,.5); position:relative; overflow:hidden; }
+  .pdot::after { content:""; position:absolute; inset:-20%; background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(255,255,255,.16) 6px 8px,transparent 8px 14px); animation:surface 7s linear infinite; }
+  @keyframes surface { from{transform:translateX(-45%)} to{transform:translateX(45%)} }
+  .ring {
+    position:absolute; border:2px solid rgba(160,130,70,.55); border-radius:50%;
+    width:52px; height:16px; transform:rotate(-18deg); pointer-events:none;
+    animation:ringWobble 4.5s ease-in-out infinite;
+  }
+  @keyframes ringWobble { 0%,100%{transform:rotate(-18deg) scaleX(1)} 50%{transform:rotate(-13deg) scaleX(1.06)} }
+  header .logo { display:inline-block; animation:floaty 4.2s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) {
+    .pwrap,.pdot::after,.ring,header .logo,.planet { animation:none !important; }
+  }
+  .planet .info { flex:1; min-width:0; }
+  .planet .nm { font-size:15px; font-weight:600; }
+  .planet .nb { font-size:12.5px; color:var(--muted); margin-top:3px; }
+  .planet .nb b { color:var(--ink); font-weight:600; }
+  .planet .age { text-align:right; font-variant-numeric:tabular-nums; }
+  .planet .age .v { font-size:24px; font-weight:700; letter-spacing:-.5px; }
+  .planet .age .u { font-size:12px; color:var(--muted); }
+  .btn.share {
+    background:#fbfcfe; border:1px solid var(--line); color:var(--ink);
+    display:flex; align-items:center; justify-content:center; gap:9px; font-size:14px; margin-top:24px;
+  }
+  .hidden { display:none !important; }
+  footer { padding:34px 0 26px; text-align:center; }
+  footer .made { font-size:13.5px; color:var(--muted); }
+  footer .made b { color:var(--ink); font-weight:600; }
+  footer .note { font-size:11.5px; color:#b6bcc7; margin-top:6px; }
+  #toast {
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:#111; color:#fff; padding:10px 20px; border-radius:999px; font-size:14px;
+    opacity:0; pointer-events:none; transition:all .3s; z-index:50;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="content">
+  <header>
+    <div class="logo">🪐</div>
+    <h1>Orbitage</h1>
+    <p class="sub">A year is one lap around the Sun, and every planet laps at its own speed.<br>See how old you are out there.</p>
+  </header>
+
+  <div class="picker">
+    <label for="dob">Date of birth</label>
+    <input type="date" id="dob">
+    <button class="btn" id="goBtn">Calculate</button>
+    <div id="err"></div>
+  </div>
+
+  <div id="results" class="hidden">
+    <div id="headline"></div>
+    <div class="list" id="list"></div>
+    <button class="btn share" id="shareBtn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a8c3e0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      Share
+    </button>
+  </div>
+</div>
+
+<footer>
+  <div class="made">Made with ❤️ by <b>sauravhhh</b></div>
+  <div class="note">Orbital periods are averages — accurate to a day or so.</div>
+</footer>
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $ = id => document.getElementById(id);
+const PLANETS = [
+  {name:'Mercury', size:17, color:'radial-gradient(circle at 35% 32%, #cfc4b8, #8d7f71)', period:87.97},
+  {name:'Venus',   size:25, color:'radial-gradient(circle at 35% 32%, #f3cf9a, #d99a4e)', period:224.70},
+  {name:'Earth',   size:26, color:'radial-gradient(circle at 35% 32%, #7ec3f2, #2f6fd0 60%, #2e8b57)', period:365.25, earth:true},
+  {name:'Mars',    size:21, color:'radial-gradient(circle at 35% 32%, #eda183, #c4502e)', period:686.98},
+  {name:'Jupiter', size:40, color:'radial-gradient(circle at 35% 32%, #ecd3ae, #c89b6d 55%, #a67c52)', period:4332.59},
+  {name:'Saturn',  size:30, color:'radial-gradient(circle at 35% 32%, #f0dfae, #cbb26f)', period:10759.22, ring:true},
+  {name:'Uranus',  size:31, color:'radial-gradient(circle at 35% 32%, #cfF2f2, #7cc4c9)', period:30688.5},
+  {name:'Neptune', size:30, color:'radial-gradient(circle at 35% 32%, #8aa5f5, #3b5bdb)', period:60182},
+];
+$('dob').max = new Date().toISOString().slice(0,10);
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function fmtDate(d){ return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}); }
+
+let lastText = '';
+function calc(){
+  const v = $('dob').value;
+  $('err').textContent='';
+  if(!v){ $('err').textContent='Pick your birth date first.'; return; }
+  const dob = new Date(v+'T00:00:00');
+  const now = new Date(); now.setHours(0,0,0,0);
+  if(dob > now){ $('err').textContent='That date is in the future.'; return; }
+  const daysAlive = Math.floor((now - dob)/86400000);
+
+  const rows = PLANETS.map(p=>{
+    const age = daysAlive/p.period;
+    const intoYear = daysAlive % p.period;
+    const nb = new Date(now.getTime() + (p.period - intoYear)*86400000);
+    return {p, age, nb};
+  });
+
+  $('headline').innerHTML =
+    'You\'ve been alive <b>'+daysAlive.toLocaleString('en-IN')+' days</b> — that\'s <b>'+rows[0].age.toFixed(1)+
+    ' Mercury years</b>, but only <b>'+rows[7].age.toFixed(2)+' Neptune years</b>.';
+
+  const g = $('list'); g.innerHTML='';
+  rows.forEach(({p,age,nb},i)=>{
+    const d=document.createElement('div');
+    d.className='planet'; d.style.animationDelay=(i*0.05)+'s';
+    d.innerHTML =
+      '<div class="pwrap"><div class="pdot" style="width:'+p.size+'px;height:'+p.size+'px;background:'+p.color+'"></div>'+
+      (p.ring?'<div class="ring"></div>':'')+'</div>'+
+      '<div class="info"><div class="nm">'+p.name+(p.earth?' · home':'')+'</div>'+
+      '<div class="nb">Next birthday — <b>'+fmtDate(nb)+'</b></div></div>'+
+      '<div class="age"><span class="v">'+age.toFixed(age<10?2:1)+'</span> <span class="u">yrs</span></div>';
+    g.appendChild(d);
+  });
+
+  lastText = '🪐 My age on other planets:\n' + rows.map(({p,age})=>p.name+': '+age.toFixed(1)+' yrs').join('\n') +
+    '\n\nFind yours: '+location.origin+location.pathname;
+  $('results').classList.remove('hidden');
+}
+
+$('goBtn').onclick = calc;
+$('dob').addEventListener('keydown', e=>{ if(e.key==='Enter') calc(); });
+$('shareBtn').onclick = async ()=>{
+  const url = location.origin + location.pathname;
+  if (navigator.share) {
+    try { await navigator.share({ title:'Orbitage', text:lastText, url }); } catch(e) {}
+  } else {
+    try { await navigator.clipboard.writeText(lastText); toast('Results copied'); }
+    catch(e) { prompt('Copy your results:', lastText); }
+  }
+};
+})();
+</script>
+</body>
+</html>
