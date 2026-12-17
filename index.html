@@ -18,7 +18,27 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     background:var(--bg); color:var(--ink); min-height:100vh;
     display:flex; flex-direction:column; align-items:center; padding:34px 18px 0;
+    --px:0; --py:0; position:relative; overflow-x:hidden;
   }
+  body::before, body::after { content:""; position:fixed; inset:-60px; pointer-events:none; z-index:0;
+    background-repeat:repeat; }
+  body::before { background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(90,110,160,.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 130px 90px, rgba(90,110,160,.45) 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 210px 40px, rgba(160,130,70,.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70px 170px, rgba(90,110,160,.4) 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 260px 150px, rgba(90,110,160,.5) 50%, transparent 51%);
+    background-size:300px 220px; animation:twinkle 3.8s ease-in-out infinite alternate, starDrift 70s linear infinite;
+    transform:translate(calc(var(--px)*8px), calc(var(--py)*8px)); }
+  body::after { background-image:
+    radial-gradient(1px 1px at 60px 60px, rgba(90,110,160,.35) 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 180px 120px, rgba(160,130,70,.4) 50%, transparent 51%),
+    radial-gradient(1px 1px at 280px 70px, rgba(90,110,160,.35) 50%, transparent 51%);
+    background-size:340px 260px; animation:twinkle 5.2s ease-in-out infinite alternate-reverse, starDrift 110s linear infinite reverse;
+    transform:translate(calc(var(--px)*-14px), calc(var(--py)*-14px)); }
+  @keyframes twinkle { from{opacity:.35} to{opacity:.95} }
+  @keyframes starDrift { from{background-position:0 0} to{background-position:300px 220px} }
+  .content, footer { position:relative; z-index:1; }
   .wrap { width:min(94vw,520px); flex:1; display:flex; flex-direction:column; width:100%; }
   .content { width:min(94vw,520px); margin:0 auto; flex:1; }
   header { text-align:center; }
@@ -55,28 +75,63 @@
   }
   .planet:last-child { border-bottom:none; }
   @keyframes fadeUp { from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;} }
-  .pwrap { width:44px; height:44px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative; animation:floaty 3.6s ease-in-out infinite; will-change:transform; }
-  .planet:nth-child(2) .pwrap{animation-delay:-.6s} .planet:nth-child(3) .pwrap{animation-delay:-1.2s}
-  .planet:nth-child(4) .pwrap{animation-delay:-1.8s} .planet:nth-child(5) .pwrap{animation-delay:-2.4s}
-  .planet:nth-child(6) .pwrap{animation-delay:-3s} .planet:nth-child(7) .pwrap{animation-delay:-.9s}
-  .planet:nth-child(8) .pwrap{animation-delay:-2.1s}
-  @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-5px) rotate(2deg)} }
-  .pdot { border-radius:50%; box-shadow:inset -4px -5px 8px rgba(0,0,0,.18), inset 3px 4px 6px rgba(255,255,255,.5); position:relative; overflow:hidden; }
-  .pdot img { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.12); animation:planetTilt 9s ease-in-out infinite alternate; }
-  .pdot.saturn { overflow:visible; box-shadow:none; }
-  .pdot.saturn img { object-fit:contain; transform:scale(1.9); }
-  @keyframes planetTilt { from{transform:scale(1.12) rotate(-3deg)} to{transform:scale(1.18) rotate(3deg)} }
-  .pdot::after { content:""; position:absolute; inset:-20%; background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(255,255,255,.16) 6px 8px,transparent 8px 14px); animation:surface 7s linear infinite; }
-  @keyframes surface { from{transform:translateX(-45%)} to{transform:translateX(45%)} }
-  .ring {
-    position:absolute; border:2px solid rgba(160,130,70,.55); border-radius:50%;
-    width:52px; height:16px; transform:rotate(-18deg); pointer-events:none;
-    animation:ringWobble 4.5s ease-in-out infinite;
-  }
-  @keyframes ringWobble { 0%,100%{transform:rotate(-18deg) scaleX(1)} 50%{transform:rotate(-13deg) scaleX(1.06)} }
-  header .logo { display:inline-block; animation:floaty 4.2s ease-in-out infinite; }
+  .pwrap { width:58px; height:52px; display:flex; align-items:center; justify-content:center; flex-shrink:0; position:relative;
+    --depth:1; transform:translate(calc(var(--px)*var(--depth)*1px), calc(var(--py)*var(--depth)*1px)); will-change:transform; }
+  .planet:nth-child(1) .pwrap{--depth:2} .planet:nth-child(2) .pwrap{--depth:3}
+  .planet:nth-child(3) .pwrap{--depth:4} .planet:nth-child(4) .pwrap{--depth:3}
+  .planet:nth-child(5) .pwrap{--depth:6} .planet:nth-child(6) .pwrap{--depth:5}
+  .planet:nth-child(7) .pwrap{--depth:4} .planet:nth-child(8) .pwrap{--depth:5}
+  /* faint orbit ellipse each planet drifts along */
+  .pwrap::before { content:""; position:absolute; width:54px; height:20px; border:1px dashed rgba(120,140,190,.35);
+    border-radius:50%; transform:rotate(-14deg); animation:orbitSpin 26s linear infinite; }
+  @keyframes orbitSpin { from{transform:rotate(-14deg)} to{transform:rotate(346deg)} }
+  .porbit { display:flex; align-items:center; justify-content:center; animation:orbitDrift 11s ease-in-out infinite; will-change:transform; }
+  .planet:nth-child(2) .porbit{animation-duration:13s;animation-delay:-3s}
+  .planet:nth-child(3) .porbit{animation-duration:10s;animation-delay:-5s}
+  .planet:nth-child(4) .porbit{animation-duration:14s;animation-delay:-2s}
+  .planet:nth-child(5) .porbit{animation-duration:16s;animation-delay:-7s}
+  .planet:nth-child(6) .porbit{animation-duration:15s;animation-delay:-4s}
+  .planet:nth-child(7) .porbit{animation-duration:12s;animation-delay:-6s}
+  .planet:nth-child(8) .porbit{animation-duration:13.5s;animation-delay:-1s}
+  @keyframes orbitDrift {
+    0%,100%{transform:translate(-4px,2px)}
+    25%{transform:translate(0,-3px)}
+    50%{transform:translate(4px,-1px)}
+    75%{transform:translate(0,3px)} }
+  .pdot { border-radius:50%; position:relative; overflow:hidden; flex-shrink:0;
+    box-shadow:inset -6px -6px 10px rgba(0,0,0,.28), inset 4px 5px 8px rgba(255,255,255,.45), 0 6px 14px rgba(30,40,80,.18); }
+  /* surface pan = slow rotation */
+  .pdot img { width:100%; height:100%; object-fit:cover; display:block;
+    animation:surfacePan 14s ease-in-out infinite alternate; will-change:transform; }
+  .planet:nth-child(odd) .pdot img{animation-duration:17s}
+  .planet:nth-child(3n) .pdot img{animation-duration:11s}
+  @keyframes surfacePan {
+    from{transform:scale(1.38) translateX(-7%) rotate(-2deg)}
+    to{transform:scale(1.38) translateX(7%) rotate(2deg)} }
+  /* moving terminator shadow + sheen */
+  .pdot::before { content:""; position:absolute; inset:-30%; z-index:1; pointer-events:none;
+    background:radial-gradient(circle at 30% 30%, rgba(255,255,255,.38), transparent 45%),
+               radial-gradient(circle at 78% 78%, rgba(0,0,20,.42), transparent 55%);
+    animation:terminator 14s ease-in-out infinite alternate; }
+  @keyframes terminator { from{transform:translateX(-9%) rotate(-8deg)} to{transform:translateX(9%) rotate(8deg)} }
+  .pdot::after { content:""; position:absolute; inset:-25%; z-index:2; pointer-events:none;
+    background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.28) 50%, transparent 65%);
+    animation:sheenSweep 9s ease-in-out infinite; }
+  @keyframes sheenSweep { 0%,100%{transform:translateX(-55%)} 50%{transform:translateX(55%)} }
+  /* Saturn: wide image, rings fully visible, no circle crop */
+  .pdot.saturn { overflow:visible; border-radius:0; background:transparent !important; box-shadow:none;
+    animation:saturnWobble 8s ease-in-out infinite; }
+  .pdot.saturn img { width:100%; height:auto; object-fit:contain; animation:none;
+    filter:drop-shadow(0 6px 10px rgba(30,40,80,.25)); }
+  .pdot.saturn::before, .pdot.saturn::after { display:none; }
+  @keyframes saturnWobble {
+    0%,100%{transform:rotate(-4deg) scaleY(1)}
+    50%{transform:rotate(3deg) scaleY(.94)} }
+  header .logo { display:inline-block; animation:logoSpin 14s ease-in-out infinite; }
+  @keyframes logoSpin { 0%,100%{transform:rotate(-8deg) translateY(0)} 50%{transform:rotate(8deg) translateY(-4px)} }
   @media (prefers-reduced-motion: reduce) {
-    .pwrap,.pdot::after,.pdot img,.ring,header .logo,.planet { animation:none !important; }
+    .pwrap,.porbit,.pwrap::before,.pdot::before,.pdot::after,.pdot img,.pdot.saturn,header .logo,.planet,body::before,body::after { animation:none !important; }
+    .pwrap{transform:none} body::before,body::after{transform:none}
   }
   .planet .info { flex:1; min-width:0; }
   .planet .nm { font-size:15px; font-weight:600; }
@@ -138,14 +193,14 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const PLANETS = [
-  {name:'Mercury', img:'planets/mercury.webp', size:17, color:'radial-gradient(circle at 35% 32%, #cfc4b8, #8d7f71)', period:87.97},
-  {name:'Venus', img:'planets/venus.webp',   size:25, color:'radial-gradient(circle at 35% 32%, #f3cf9a, #d99a4e)', period:224.70},
-  {name:'Earth', img:'planets/earth.webp',   size:26, color:'radial-gradient(circle at 35% 32%, #7ec3f2, #2f6fd0 60%, #2e8b57)', period:365.25, earth:true},
-  {name:'Mars', img:'planets/mars.webp',    size:21, color:'radial-gradient(circle at 35% 32%, #eda183, #c4502e)', period:686.98},
-  {name:'Jupiter', img:'planets/jupiter.webp', size:40, color:'radial-gradient(circle at 35% 32%, #ecd3ae, #c89b6d 55%, #a67c52)', period:4332.59},
-  {name:'Saturn', img:'planets/saturn.webp',  size:30, color:'radial-gradient(circle at 35% 32%, #f0dfae, #cbb26f)', period:10759.22, ring:true},
-  {name:'Uranus', img:'planets/uranus.webp',  size:31, color:'radial-gradient(circle at 35% 32%, #cfF2f2, #7cc4c9)', period:30688.5},
-  {name:'Neptune', img:'planets/neptune.webp', size:30, color:'radial-gradient(circle at 35% 32%, #8aa5f5, #3b5bdb)', period:60182},
+  {name:'Mercury', img:'planets/mercury.webp', size:24, color:'radial-gradient(circle at 35% 32%, #cfc4b8, #8d7f71)', period:87.97},
+  {name:'Venus', img:'planets/venus.webp',   size:34, color:'radial-gradient(circle at 35% 32%, #f3cf9a, #d99a4e)', period:224.70},
+  {name:'Earth', img:'planets/earth.webp',   size:36, color:'radial-gradient(circle at 35% 32%, #7ec3f2, #2f6fd0 60%, #2e8b57)', period:365.25, earth:true},
+  {name:'Mars', img:'planets/mars.webp',    size:28, color:'radial-gradient(circle at 35% 32%, #eda183, #c4502e)', period:686.98},
+  {name:'Jupiter', img:'planets/jupiter.webp', size:48, color:'radial-gradient(circle at 35% 32%, #ecd3ae, #c89b6d 55%, #a67c52)', period:4332.59},
+  {name:'Saturn', img:'planets/saturn.webp',  size:56, color:'radial-gradient(circle at 35% 32%, #f0dfae, #cbb26f)', period:10759.22, ring:true},
+  {name:'Uranus', img:'planets/uranus.webp',  size:38, color:'radial-gradient(circle at 35% 32%, #cfF2f2, #7cc4c9)', period:30688.5},
+  {name:'Neptune', img:'planets/neptune.webp', size:38, color:'radial-gradient(circle at 35% 32%, #8aa5f5, #3b5bdb)', period:60182},
 ];
 $('dob').max = new Date().toISOString().slice(0,10);
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
@@ -178,8 +233,7 @@ function calc(){
     const d=document.createElement('div');
     d.className='planet'; d.style.animationDelay=(i*0.05)+'s';
     d.innerHTML =
-      '<div class="pwrap"><div class="pdot'+(p.ring?' saturn':'')+'" style="width:'+p.size+'px;height:'+p.size+'px;background:'+p.color+'"><img loading="lazy" decoding="async" src="'+p.img+'" alt="'+p.name+'"></div>'+
-      ''+'</div>'+
+      '<div class="pwrap"><div class="porbit"><div class="pdot'+(p.ring?' saturn':'')+'" style="width:'+p.size+'px;'+(p.ring?'':'height:'+p.size+'px;')+'background:'+p.color+'"><img loading="lazy" decoding="async" src="'+p.img+'" alt="'+p.name+'"></div></div></div>'+
       '<div class="info"><div class="nm">'+p.name+(p.earth?' · home':'')+'</div>'+
       '<div class="nb">Next birthday — <b>'+fmtDate(nb)+'</b></div></div>'+
       '<div class="age"><span class="v">'+age.toFixed(age<10?2:1)+'</span> <span class="u">yrs</span></div>';
@@ -191,6 +245,17 @@ function calc(){
   $('results').classList.remove('hidden');
 }
 
+/* parallax: pointer / touch / scroll, rAF-throttled */
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  let tx=0, ty=0, cx=0, cy=0, raf=null;
+  const loop=()=>{ cx+=(tx-cx)*.06; cy+=(ty-cy)*.06;
+    document.body.style.setProperty('--px',cx.toFixed(3));
+    document.body.style.setProperty('--py',cy.toFixed(3));
+    raf=(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001)?requestAnimationFrame(loop):null; };
+  const kick=()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  addEventListener('pointermove',e=>{ tx=(e.clientX/innerWidth-.5)*2; ty=(e.clientY/innerHeight-.5)*2; kick(); },{passive:true});
+  addEventListener('scroll',()=>{ ty=Math.max(-1,Math.min(1,scrollY/600)); kick(); },{passive:true});
+}
 $('goBtn').onclick = calc;
 $('dob').addEventListener('keydown', e=>{ if(e.key==='Enter') calc(); });
 $('shareBtn').onclick = async ()=>{
