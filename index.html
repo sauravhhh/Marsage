@@ -62,6 +62,10 @@
   .planet:nth-child(8) .pwrap{animation-delay:-2.1s}
   @keyframes floaty { 0%,100%{transform:translateY(0) rotate(-2deg)} 50%{transform:translateY(-5px) rotate(2deg)} }
   .pdot { border-radius:50%; box-shadow:inset -4px -5px 8px rgba(0,0,0,.18), inset 3px 4px 6px rgba(255,255,255,.5); position:relative; overflow:hidden; }
+  .pdot img { width:100%; height:100%; object-fit:cover; display:block; transform:scale(1.12); animation:planetTilt 9s ease-in-out infinite alternate; }
+  .pdot.saturn { overflow:visible; box-shadow:none; }
+  .pdot.saturn img { object-fit:contain; transform:scale(1.9); }
+  @keyframes planetTilt { from{transform:scale(1.12) rotate(-3deg)} to{transform:scale(1.18) rotate(3deg)} }
   .pdot::after { content:""; position:absolute; inset:-20%; background:repeating-linear-gradient(100deg,transparent 0 6px,rgba(255,255,255,.16) 6px 8px,transparent 8px 14px); animation:surface 7s linear infinite; }
   @keyframes surface { from{transform:translateX(-45%)} to{transform:translateX(45%)} }
   .ring {
@@ -72,7 +76,7 @@
   @keyframes ringWobble { 0%,100%{transform:rotate(-18deg) scaleX(1)} 50%{transform:rotate(-13deg) scaleX(1.06)} }
   header .logo { display:inline-block; animation:floaty 4.2s ease-in-out infinite; }
   @media (prefers-reduced-motion: reduce) {
-    .pwrap,.pdot::after,.ring,header .logo,.planet { animation:none !important; }
+    .pwrap,.pdot::after,.pdot img,.ring,header .logo,.planet { animation:none !important; }
   }
   .planet .info { flex:1; min-width:0; }
   .planet .nm { font-size:15px; font-weight:600; }
@@ -134,14 +138,14 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const PLANETS = [
-  {name:'Mercury', size:17, color:'radial-gradient(circle at 35% 32%, #cfc4b8, #8d7f71)', period:87.97},
-  {name:'Venus',   size:25, color:'radial-gradient(circle at 35% 32%, #f3cf9a, #d99a4e)', period:224.70},
-  {name:'Earth',   size:26, color:'radial-gradient(circle at 35% 32%, #7ec3f2, #2f6fd0 60%, #2e8b57)', period:365.25, earth:true},
-  {name:'Mars',    size:21, color:'radial-gradient(circle at 35% 32%, #eda183, #c4502e)', period:686.98},
-  {name:'Jupiter', size:40, color:'radial-gradient(circle at 35% 32%, #ecd3ae, #c89b6d 55%, #a67c52)', period:4332.59},
-  {name:'Saturn',  size:30, color:'radial-gradient(circle at 35% 32%, #f0dfae, #cbb26f)', period:10759.22, ring:true},
-  {name:'Uranus',  size:31, color:'radial-gradient(circle at 35% 32%, #cfF2f2, #7cc4c9)', period:30688.5},
-  {name:'Neptune', size:30, color:'radial-gradient(circle at 35% 32%, #8aa5f5, #3b5bdb)', period:60182},
+  {name:'Mercury', img:'planets/mercury.webp', size:17, color:'radial-gradient(circle at 35% 32%, #cfc4b8, #8d7f71)', period:87.97},
+  {name:'Venus', img:'planets/venus.webp',   size:25, color:'radial-gradient(circle at 35% 32%, #f3cf9a, #d99a4e)', period:224.70},
+  {name:'Earth', img:'planets/earth.webp',   size:26, color:'radial-gradient(circle at 35% 32%, #7ec3f2, #2f6fd0 60%, #2e8b57)', period:365.25, earth:true},
+  {name:'Mars', img:'planets/mars.webp',    size:21, color:'radial-gradient(circle at 35% 32%, #eda183, #c4502e)', period:686.98},
+  {name:'Jupiter', img:'planets/jupiter.webp', size:40, color:'radial-gradient(circle at 35% 32%, #ecd3ae, #c89b6d 55%, #a67c52)', period:4332.59},
+  {name:'Saturn', img:'planets/saturn.webp',  size:30, color:'radial-gradient(circle at 35% 32%, #f0dfae, #cbb26f)', period:10759.22, ring:true},
+  {name:'Uranus', img:'planets/uranus.webp',  size:31, color:'radial-gradient(circle at 35% 32%, #cfF2f2, #7cc4c9)', period:30688.5},
+  {name:'Neptune', img:'planets/neptune.webp', size:30, color:'radial-gradient(circle at 35% 32%, #8aa5f5, #3b5bdb)', period:60182},
 ];
 $('dob').max = new Date().toISOString().slice(0,10);
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
@@ -174,8 +178,8 @@ function calc(){
     const d=document.createElement('div');
     d.className='planet'; d.style.animationDelay=(i*0.05)+'s';
     d.innerHTML =
-      '<div class="pwrap"><div class="pdot" style="width:'+p.size+'px;height:'+p.size+'px;background:'+p.color+'"></div>'+
-      (p.ring?'<div class="ring"></div>':'')+'</div>'+
+      '<div class="pwrap"><div class="pdot'+(p.ring?' saturn':'')+'" style="width:'+p.size+'px;height:'+p.size+'px;background:'+p.color+'"><img loading="lazy" decoding="async" src="'+p.img+'" alt="'+p.name+'"></div>'+
+      ''+'</div>'+
       '<div class="info"><div class="nm">'+p.name+(p.earth?' · home':'')+'</div>'+
       '<div class="nb">Next birthday — <b>'+fmtDate(nb)+'</b></div></div>'+
       '<div class="age"><span class="v">'+age.toFixed(age<10?2:1)+'</span> <span class="u">yrs</span></div>';
